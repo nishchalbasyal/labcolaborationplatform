@@ -21,4 +21,8 @@ No backend/API language or framework has been chosen. Ask before picking one or 
 
 ## Local database
 
-Postgres runs in Docker (`postgres:16`). `psql` is not installed on the host; run it inside the container (`docker exec -i <container> psql -U postgres ...`). Use `/check-schema` to verify `schema_prototype.sql` loads and its constraints hold.
+The main database is the `ailab-db` container from `docker-compose.yml` (`postgres:16`, data in the `ailab-pgdata` volume, credentials in `.env`, template `.env.example`). Start it with `docker compose up -d`. `psql` is not installed on the host; use `docker exec -i ailab-db psql -U ailab -d ailab`.
+
+`schema_prototype.sql` and `seed_example.sql` run only when the volume is first created. After editing either, the running database is unchanged: apply the change with `ALTER …` statements, or ask before resetting with `docker compose down -v && docker compose up -d`, which deletes all data.
+
+Use `/check-schema` to test schema changes; it runs in its own throwaway container and never touches `ailab-db`.

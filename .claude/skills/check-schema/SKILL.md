@@ -29,7 +29,7 @@ Prove `schema_prototype.sql` loads cleanly and its database-level rules (spec §
 
    Done when every probe has a recorded pass/fail.
 
-5. **Clean up**: `docker rm -f ailab-schema-check`, even after a failure.
+5. **Clean up**: `docker rm -fv ailab-schema-check`, even after a failure. The `-v` also removes the container's data volume. Never touch `ailab-db` or the `ailab-pgdata` volume; they hold the main database.
 
 ## Report
 

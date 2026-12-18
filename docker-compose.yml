@@ -1,0 +1,33 @@
+# Main local database for AILabCollaborationPlatform.
+#   Start:   docker compose up -d
+#   psql:    docker exec -it ailab-db psql -U ailab -d ailab
+#   Reset:   docker compose down -v && docker compose up -d   (deletes all data)
+#
+# schema_prototype.sql and seed_example.sql run ONLY on the first start, when the
+# ailab-pgdata volume is empty. After that, schema changes must be applied by hand
+# or by resetting the volume.
+
+services:
+  db:
+    image: postgres:16
+    container_name: ailab-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ailab}
+      POSTGRES_USER: ${POSTGRES_USER:-ailab}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - ailab-pgdata:/var/lib/postgresql/data
+      - ./schema_prototype.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./seed_example.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  ailab-pgdata:
+    name: ailab-pgdata
